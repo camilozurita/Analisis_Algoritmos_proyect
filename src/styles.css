@@ -360,3 +360,223 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     font-size: 16px;
   }
 }
+/* =========================================
+   HERRAMIENTAS DE EDICIÓN DEL GRAFO
+========================================= */
+
+.graph-edit-toolbar {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 13px;
+  background: #f7f9fc;
+  border: 1px solid #e6edf5;
+  border-radius: 10px;
+}
+
+.graph-edit-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.graph-edit-heading strong {
+  font-size: 11px;
+  color: #263b55;
+}
+
+.graph-edit-heading span {
+  font-size: 9px;
+  color: #8795a7;
+}
+
+.graph-tool-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.graph-tool-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  background: white;
+  border: 1px solid #dce5ef;
+  border-radius: 7px;
+  color: #51647c;
+  font-size: 10px;
+  font-weight: 700;
+  transition: background 0.2s, border-color 0.2s,
+    color 0.2s;
+}
+
+.graph-tool-button:hover {
+  background: #edf5ff;
+  border-color: #8bb9ef;
+  color: #176bdc;
+}
+
+.graph-tool-button > span {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.graph-tool-button.active {
+  color: white;
+  background: #176bdc;
+  border-color: #176bdc;
+}
+
+.graph-tool-button.delete-active {
+  background: #c94452;
+  border-color: #c94452;
+}
+
+.graph-tool-button.clear-tool:hover {
+  background: #fff1f1;
+  color: #cf4654;
+  border-color: #edb5bb;
+}
+
+.graph-tool-button.save-tool {
+  color: #16865b;
+  border-color: #bfe6d5;
+}
+
+.graph-tool-button.save-tool:hover {
+  background: #e9f8f0;
+  border-color: #83d0af;
+}
+
+/* Información del modo activo */
+
+.graph-mode-hint {
+  padding: 11px 13px;
+  margin-bottom: 11px;
+  border-radius: 8px;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.graph-mode-hint.move {
+  color: #245b9c;
+  background: #eaf3ff;
+  border: 1px solid #cfe2fa;
+}
+
+.graph-mode-hint.delete {
+  color: #a13d48;
+  background: #fff0f1;
+  border: 1px solid #f2cbd0;
+}
+
+/* Movimiento de nodos */
+
+.network-svg.mode-move {
+  cursor: grab;
+  touch-action: none;
+}
+
+.graph-node.draggable-node {
+  cursor: grab;
+}
+
+.graph-node.draggable-node:active {
+  cursor: grabbing;
+}
+
+/* Eliminación de nodos y conexiones */
+
+.network-svg.mode-delete {
+  cursor: crosshair;
+}
+
+.network-svg.mode-delete .graph-node {
+  cursor: pointer;
+}
+
+.network-svg.mode-delete .edge-normal,
+.network-svg.mode-delete .edge-selected {
+  cursor: pointer;
+}
+
+.network-svg.mode-delete .graph-node:hover circle {
+  stroke: #ef626b;
+  stroke-width: 6;
+}
+
+.network-svg.mode-delete .edge-normal:hover line,
+.network-svg.mode-delete .edge-selected:hover line {
+  stroke: #e14d59;
+  stroke-width: 7;
+}
+
+/* Estado vacío */
+
+.empty-graph-list {
+  display: block;
+  color: #9aa7b6;
+  font-size: 10px;
+  padding: 5px 0;
+}
+
+/* Botones deshabilitados */
+
+.graph-tool-button:disabled,
+.run-button:disabled,
+.small-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.3);
+}
+
+/* Adaptación responsive */
+
+@media (max-width: 760px) {
+  .graph-tool-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .graph-tool-button {
+    padding: 8px;
+    font-size: 9px;
+  }
+
+  .graph-edit-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 420px) {
+  .graph-tool-buttons {
+    grid-template-columns: 1fr;
+  }
+
+  .graph-tool-button {
+    justify-content: flex-start;
+  }
+}
+/* Botón para importar proyectos JSON */
+
+.graph-tool-button.load-tool {
+  color: #176bdc;
+  background: #edf5ff;
+  border-color: #c9def8;
+}
+
+.graph-tool-button.load-tool:hover {
+  color: #ffffff;
+  background: #176bdc;
+  border-color: #176bdc;
+}
+
+.graph-tool-button.load-tool span {
+  font-size: 19px;
+}

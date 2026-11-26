@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 
 const COST_PER_METER = 100;
 
@@ -370,38 +370,267 @@ function IntroScreen({ onStart }) {
   );
 }
 
-function GraphSvg({ nodes, edges, selectedIds, onRun, result }) {
+function GraphSvg({
+  nodes,
+  edges,
+  selectedIds,
+  result,
+  editMode,
+  onMoveNode,
+  onDeleteNode,
+  onDeleteEdge,
+  onMoveEnd,
+}) {
+  const [draggingNodeId, setDraggingNodeId] = useState(null);
+
   const byId = new Map(nodes.map((node) => [node.id, node]));
+
+  const handlePointerMove = (event) => {
+    if (!draggingNodeId || editMode !== 'move') return;
+
+    const svg = event.currentTarget;
+    const matrix = svg.getScreenCTM();
+
+    if (!matrix) return;
+
+    const point = svg.createSVGPoint();
+    point.x = event.clientX;
+    point.y = event.clientY;
+
+    const position = point.matrixTransform(matrix.inverse());
+
+    const x = Math.max(6, Math.min(94, position.x / 9));
+    const y = Math.max(8, Math.min(90, position.y / 5.7));
+
+    onMoveNode(draggingNodeId, x, y);
+  };
+
+  const finishMove = () => {
+    if (draggingNodeId) {
+      setDraggingNodeId(null);
+      onMoveEnd();
+    }
+  };
+
   return (
-    <svg className="network-svg" viewBox="0 0 900 570" role="img" aria-label="Grafo de nodos y conexiones de fibra óptica">
+    <svg
+      className={`network-svg ${editMode === 'move' ? 'mode-move' : ''} ${editMode === 'delete' ? 'mode-delete' : ''}`}
+      viewBox="0 0 900 570"
+      role="img"
+      aria-label="Grafo de nodos y conexiones de fibra óptica"
+      onPointerMove={handlePointerMove}
+      onPointerUp={finishMove}
+      onPointerCancel={finishMove}
+    >
       <defs>
-        <pattern id="graph-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M 30 0 L 0 0 0 30" fill="none" stroke="#e8eef7" strokeWidth="1" /></pattern>
-        <filter id="node-shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="4" stdDeviation="5" floodColor="#1d3557" floodOpacity=".16" /></filter>
+        <pattern
+          id="graph-grid"
+          width="30"
+          height="30"
+          patternUnits="userSpaceOnUse"
+        >
+          <path
+            d="M 30 0 L 0 0 0 30"
+            fill="none"
+            stroke="#e8eef7"
+            strokeWidth="1"
+          />
+        </pattern>
+
+        <filter
+          id="node-shadow"
+          x="-50%"
+          y="-50%"
+          width="200%"
+          height="200%"
+        >
+          <feDropShadow
+            dx="0"
+            dy="4"
+            stdDeviation="5"
+            floodColor="#1d3557"
+            floodOpacity=".16"
+          />
+        </filter>
       </defs>
+
       <rect width="900" height="570" fill="url(#graph-grid)" />
+
+      {/* Conexiones */}
       {edges.map((edge) => {
-        const a = byId.get(edge.from); const b = byId.get(edge.to);
+        const a = byId.get(edge.from);
+        const b = byId.get(edge.to);
+
         if (!a || !b) return null;
+
         const isSelected = selectedIds.has(edge.id);
-        const mx = (a.x + b.x) / 2 * 9; const my = (a.y + b.y) / 2 * 5.7;
-        return <g key={edge.id} className={isSelected ? 'edge-selected' : 'edge-normal'}>
-          <line x1={a.x * 9} y1={a.y * 5.7} x2={b.x * 9} y2={b.y * 5.7} />
-          <rect x={mx - 31} y={my - 14} width="62" height="27" rx="8" className="edge-label-bg" />
-          <text x={mx} y={my + 5} textAnchor="middle" className="edge-label">{edge.distance} m</text>
-        </g>;
+
+        const mx = ((a.x + b.x) / 2) * 9;
+        const my = ((a.y + b.y) / 2) * 5.7;
+
+        return (
+          <g
+            key={edge.id}
+            className={isSelected ? 'edge-selected' : 'edge-normal'}
+            onClick={() => {
+              if (editMode === 'delete') {
+                onDeleteEdge(edge.id);
+              }
+            }}
+          >
+            <line
+              x1={a.x * 9}
+              y1={a.y * 5.7}
+              x2={b.x * 9}
+              y2={b.y * 5.7}
+            />
+
+            <rect
+              x={mx - 31}
+              y={my - 14}
+              width="62"
+              height="27"
+              rx="8"
+              className="edge-label-bg"
+            />
+
+            <text
+              x={mx}
+              y={my + 5}
+              textAnchor="middle"
+              className="edge-label"
+            >
+              {edge.distance} m
+            </text>
+          </g>
+        );
       })}
+
+      {/* Nodos */}
       {nodes.map((node) => {
-        const cx = node.x * 9; const cy = node.y * 5.7;
-        const fill = node.kind === 'central' ? '#1458d4' : node.kind === 'business' ? '#8b5bd7' : node.kind === 'education' ? '#e14d59' : '#20a36b';
-        return <g key={node.id} transform={`translate(${cx} ${cy})`} filter="url(#node-shadow)">
-          <circle r={node.kind === 'central' ? 27 : 23} fill={fill} stroke="white" strokeWidth="4" />
-          <text textAnchor="middle" y="7" className="node-symbol">{node.kind === 'central' ? '⌂' : node.kind === 'education' ? '✦' : node.kind === 'business' ? '▦' : '●'}</text>
-          <rect x={-Math.max(42, node.name.length * 4.2)} y="31" width={Math.max(84, node.name.length * 8.4)} height="26" rx="8" className="node-label-bg" />
-          <text y="49" textAnchor="middle" className="node-label">{node.name}</text>
-        </g>;
+        const cx = node.x * 9;
+        const cy = node.y * 5.7;
+
+        const fill =
+          node.kind === 'central'
+            ? '#1458d4'
+            : node.kind === 'business'
+              ? '#8b5bd7'
+              : node.kind === 'education'
+                ? '#e14d59'
+                : '#20a36b';
+
+        return (
+          <g
+            key={node.id}
+            transform={`translate(${cx} ${cy})`}
+            filter="url(#node-shadow)"
+            className={`graph-node ${editMode === 'move' ? 'draggable-node' : ''} ${editMode === 'delete' ? 'deletable-node' : ''}`}
+            onPointerDown={(event) => {
+              if (editMode !== 'move') return;
+
+              event.preventDefault();
+
+              setDraggingNodeId(node.id);
+
+              const svg = event.currentTarget.ownerSVGElement;
+
+              if (svg?.setPointerCapture) {
+                svg.setPointerCapture(event.pointerId);
+              }
+            }}
+            onClick={(event) => {
+              if (editMode === 'delete') {
+                event.stopPropagation();
+                onDeleteNode(node.id);
+              }
+            }}
+          >
+            <circle
+              r={node.kind === 'central' ? 27 : 23}
+              fill={fill}
+              stroke="white"
+              strokeWidth="4"
+            />
+
+            <text
+              textAnchor="middle"
+              y="7"
+              className="node-symbol"
+            >
+              {node.kind === 'central'
+                ? '⌂'
+                : node.kind === 'education'
+                  ? '✦'
+                  : node.kind === 'business'
+                    ? '▦'
+                    : '●'}
+            </text>
+
+            <rect
+              x={-Math.max(42, node.name.length * 4.2)}
+              y="31"
+              width={Math.max(84, node.name.length * 8.4)}
+              height="26"
+              rx="8"
+              className="node-label-bg"
+            />
+
+            <text
+              y="49"
+              textAnchor="middle"
+              className="node-label"
+            >
+              {node.name}
+            </text>
+          </g>
+        );
       })}
-      {nodes.length === 1 && <text x="450" y="530" textAnchor="middle" className="canvas-hint">Agrega más nodos y conexiones para construir tu red.</text>}
-      {result && !result.connected && <text x="450" y="545" textAnchor="middle" className="canvas-warning">La red todavía tiene puntos desconectados.</text>}
+
+      {/* Mensajes cuando el grafo está vacío */}
+      {nodes.length === 0 && (
+        <>
+          <text
+            x="450"
+            y="265"
+            textAnchor="middle"
+            className="canvas-hint"
+          >
+            Tu grafo está vacío.
+          </text>
+
+          <text
+            x="450"
+            y="295"
+            textAnchor="middle"
+            className="canvas-hint"
+          >
+            Agrega Central para comenzar a construir tu red.
+          </text>
+        </>
+      )}
+
+      {nodes.length === 1 && (
+        <text
+          x="450"
+          y="530"
+          textAnchor="middle"
+          className="canvas-hint"
+        >
+          Agrega más nodos y conexiones para construir tu red.
+        </text>
+      )}
+
+      {result && !result.connected && (
+        <text
+          x="450"
+          y="545"
+          textAnchor="middle"
+          className="canvas-warning"
+        >
+          La red todavía tiene puntos desconectados.
+        </text>
+      )}
     </svg>
   );
 }
@@ -471,31 +700,507 @@ function SimulatorScreen({ onHome }) {
   const [showCity, setShowCity] = useState(false);
   const [notice, setNotice] = useState('');
   const [showGuide, setShowGuide] = useState(true);
+  const fileInputRef = useRef(null);
+  const [editMode, setEditMode] = useState('none');
 
   const selectedIds = useMemo(() => new Set(result?.selected.map((edge) => edge.id) || []), [result]);
   const pathEdges = useMemo(() => result?.connected ? (findTreePath(nodes, result.selected, destination) || []) : [], [nodes, result, destination]);
   const pathDistance = pathEdges.reduce((sum, edge) => sum + edge.distance, 0);
   const destinationNode = nodes.find((node) => node.id === destination);
 
-  const addNode = (event) => {
-    event.preventDefault();
-    const cleanName = nodeName.trim();
-    if (!cleanName) return setNotice('Escribe un nombre para el nuevo punto.');
-    if (nodes.some((node) => node.name.toLowerCase() === cleanName.toLowerCase())) return setNotice('Ya existe un nodo con ese nombre.');
-    const index = nodes.length;
-    const angle = (index * 137.5 * Math.PI) / 180;
-    const radius = Math.min(28, 13 + Math.floor(index / 4) * 5);
-    const x = Math.max(10, Math.min(90, 50 + Math.cos(angle) * radius));
-    const y = Math.max(12, Math.min(88, 50 + Math.sin(angle) * radius));
-    const newNode = { id: `node-${Date.now()}`, name: cleanName, kind: nodeKind, x, y };
-    setNodes((current) => [...current, newNode]);
+const addNode = (event) => {
+  event.preventDefault();
+
+  // Si el grafo está vacío, el primer nodo será Central.
+  if (nodes.length === 0) {
+    const centralNode = {
+      id: 'central',
+      name: 'Central',
+      kind: 'central',
+      x: 45,
+      y: 48,
+    };
+
+    setNodes([centralNode]);
+    setFrom('central');
+    setTo('');
+    setDestination('central');
     setNodeName('');
-    setTo(newNode.id);
-    setResult(null); setShowCity(false); setNotice(`Se agregó “${cleanName}” a la red.`);
+    setResult(null);
+    setShowCity(false);
+
+    setNotice(
+      'Central se creó correctamente. Ahora puedes agregar los demás nodos.'
+    );
+
+    return;
+  }
+
+  const cleanName = nodeName.trim();
+
+  if (!cleanName) {
+    return setNotice('Escribe un nombre para el nuevo punto.');
+  }
+
+  if (
+    nodes.some(
+      (node) => node.name.toLowerCase() === cleanName.toLowerCase()
+    )
+  ) {
+    return setNotice('Ya existe un nodo con ese nombre.');
+  }
+
+  const index = nodes.length;
+  const angle = (index * 137.5 * Math.PI) / 180;
+  const radius = Math.min(28, 13 + Math.floor(index / 4) * 5);
+
+  const x = Math.max(
+    10,
+    Math.min(90, 50 + Math.cos(angle) * radius)
+  );
+
+  const y = Math.max(
+    12,
+    Math.min(88, 50 + Math.sin(angle) * radius)
+  );
+
+  const newNode = {
+    id: `node-${Date.now()}`,
+    name: cleanName,
+    kind: nodeKind,
+    x,
+    y,
   };
+
+  setNodes((current) => [...current, newNode]);
+
+  setNodeName('');
+  setTo(newNode.id);
+  setResult(null);
+  setShowCity(false);
+
+  setNotice(`Se agregó "${cleanName}" a la red.`);
+};
+
+// Restaurar el grafo original
+const resetExample = () => {
+  setNodes(START_NODES);
+  setEdges(START_EDGES);
+  setResult(null);
+  setDestination('universidad');
+  setShowCity(false);
+  setEditMode('none');
+
+  setNotice('Se restauró la red de ejemplo.');
+
+  setFrom('central');
+  setTo('norte');
+  setDistance('350');
+};
+
+// Eliminar una conexión
+const removeEdge = (id) => {
+  setEdges((current) =>
+    current.filter((edge) => edge.id !== id)
+  );
+
+  setResult(null);
+  setShowCity(false);
+
+  setNotice(
+    'Conexión eliminada. Ejecuta nuevamente Kruskal para actualizar los resultados.'
+  );
+};
+
+// Eliminar un nodo y todas sus conexiones
+const removeNode = (id) => {
+  if (id === 'central') {
+    setNotice(
+      'Central es el origen obligatorio de la red y no se puede eliminar individualmente.'
+    );
+    return;
+  }
+
+  const nodeToRemove = nodes.find((node) => node.id === id);
+
+  if (!nodeToRemove) return;
+
+  const remainingNodes = nodes.filter((node) => node.id !== id);
+
+  setNodes(remainingNodes);
+
+  setEdges((current) =>
+    current.filter(
+      (edge) => edge.from !== id && edge.to !== id
+    )
+  );
+
+  setFrom((current) =>
+    current === id ? 'central' : current
+  );
+
+  setTo((current) =>
+    current === id
+      ? remainingNodes.find((node) => node.id !== 'central')?.id || 'central'
+      : current
+  );
+
+  setDestination((current) =>
+    current === id
+      ? remainingNodes.find((node) => node.id !== 'central')?.id || 'central'
+      : current
+  );
+
+  setResult(null);
+  setShowCity(false);
+
+  setNotice(
+    `Se eliminó "${nodeToRemove.name}" y sus conexiones relacionadas.`
+  );
+};
+
+// Limpiar completamente la graficadora
+const clearGraph = () => {
+  const confirmClear = window.confirm(
+    '¿Estás seguro de que deseas eliminar todos los nodos y conexiones? Esta acción no se puede deshacer.'
+  );
+
+  if (!confirmClear) return;
+
+  setNodes([]);
+  setEdges([]);
+
+  setFrom('');
+  setTo('');
+  setDestination('');
+
+  setResult(null);
+  setShowCity(false);
+  setEditMode('none');
+
+  setNotice(
+    'El grafo está completamente vacío. Agrega Central para comenzar nuevamente.'
+  );
+};
+
+// Mover un nodo dentro del grafo
+const moveNode = (id, x, y) => {
+  setNodes((current) =>
+    current.map((node) =>
+      node.id === id
+        ? { ...node, x, y }
+        : node
+    )
+  );
+};
+
+// Aviso al terminar de mover un nodo
+const finishMovingNode = () => {
+  setNotice(
+    'Posición actualizada. Las conexiones mantienen sus distancias registradas.'
+  );
+};
+
+// Descargar el proyecto actual en formato JSON
+const saveAsJSON = () => {
+  const project = {
+    application: 'FibraPlan',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    configuration: {
+      costPerMeter: COST_PER_METER,
+      currency: 'BOB',
+    },
+    nodes,
+    edges,
+  };
+
+  const jsonContent = JSON.stringify(project, null, 2);
+
+  const blob = new Blob(
+    [jsonContent],
+    { type: 'application/json' }
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+
+  link.href = url;
+
+  const date = new Date()
+    .toISOString()
+    .slice(0, 10);
+
+  link.download = `fibraplan-red-${date}.json`;
+
+  document.body.appendChild(link);
+
+  link.click();
+
+  document.body.removeChild(link);
+
+  window.setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 1000);
+
+  setNotice(
+    'Tu proyecto se descargó correctamente en formato JSON.'
+  );
+};
+
+// Cargar un proyecto guardado en formato JSON
+const loadJSON = async (event) => {
+  const input = event.target;
+  const file = input.files?.[0];
+
+  if (!file) return;
+
+  try {
+    // Evitar archivos demasiado grandes
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error('El archivo supera el límite permitido de 5 MB.');
+    }
+
+    // Leer y convertir el archivo
+    const content = await file.text();
+    const project = JSON.parse(content);
+
+    // Comprobar que sea un proyecto de FibraPlan
+    if (
+      !project ||
+      project.application !== 'FibraPlan' ||
+      project.version !== 1
+    ) {
+      throw new Error(
+        'El archivo no pertenece a FibraPlan o tiene una versión incompatible.'
+      );
+    }
+
+    // Comprobar la estructura principal
+    if (
+      !Array.isArray(project.nodes) ||
+      !Array.isArray(project.edges)
+    ) {
+      throw new Error(
+        'El archivo no contiene una lista válida de nodos y conexiones.'
+      );
+    }
+
+    // Verificar que el costo sea compatible
+    const importedCost = project.configuration?.costPerMeter;
+
+    if (
+      importedCost !== undefined &&
+      importedCost !== COST_PER_METER
+    ) {
+      throw new Error(
+        'El archivo utiliza una tarifa diferente. La aplicación trabaja actualmente con 100 Bs por metro.'
+      );
+    }
+
+    // Validar nodos
+    const validKinds = [
+      'central',
+      'building',
+      'business',
+      'education',
+    ];
+
+    const nodeIds = new Set();
+    const nodeNames = new Set();
+
+    const importedNodes = project.nodes.map((node) => {
+      if (!node || typeof node !== 'object') {
+        throw new Error('Se encontró un nodo con datos inválidos.');
+      }
+
+      const id = typeof node.id === 'string' ? node.id.trim() : '';
+      const name = typeof node.name === 'string' ? node.name.trim() : '';
+
+      if (!id || !name) {
+        throw new Error('Todos los nodos deben tener identificador y nombre.');
+      }
+
+      if (nodeIds.has(id)) {
+        throw new Error(`El identificador "${id}" está repetido.`);
+      }
+
+      if (nodeNames.has(name.toLowerCase())) {
+        throw new Error(`El nombre "${name}" está repetido.`);
+      }
+
+      if (!validKinds.includes(node.kind)) {
+        throw new Error(`El tipo del nodo "${name}" no es válido.`);
+      }
+
+      if (
+        typeof node.x !== 'number' ||
+        typeof node.y !== 'number' ||
+        !Number.isFinite(node.x) ||
+        !Number.isFinite(node.y) ||
+        node.x < 0 ||
+        node.x > 100 ||
+        node.y < 0 ||
+        node.y > 100
+      ) {
+        throw new Error(
+          `Las coordenadas del nodo "${name}" no son válidas.`
+        );
+      }
+
+      nodeIds.add(id);
+      nodeNames.add(name.toLowerCase());
+
+      return {
+        id,
+        name,
+        kind: node.kind,
+        x: node.x,
+        y: node.y,
+      };
+    });
+
+    // Si hay nodos, debe existir exactamente una Central
+    if (importedNodes.length > 0) {
+      const centralNodes = importedNodes.filter(
+        (node) => node.id === 'central'
+      );
+
+      if (
+        centralNodes.length !== 1 ||
+        centralNodes[0].name !== 'Central' ||
+        centralNodes[0].kind !== 'central'
+      ) {
+        throw new Error(
+          'El proyecto debe tener un único nodo Central como origen.'
+        );
+      }
+
+      if (
+        importedNodes.some(
+          (node) =>
+            node.id !== 'central' &&
+            node.kind === 'central'
+        )
+      ) {
+        throw new Error(
+          'No se permiten otros nodos de tipo Central.'
+        );
+      }
+    }
+
+    // Validar conexiones
+    const edgeIds = new Set();
+    const edgePairs = new Set();
+
+    const importedEdges = project.edges.map((edge) => {
+      if (!edge || typeof edge !== 'object') {
+        throw new Error('Se encontró una conexión inválida.');
+      }
+
+      const id = typeof edge.id === 'string' ? edge.id.trim() : '';
+
+      if (!id || edgeIds.has(id)) {
+        throw new Error(
+          'Las conexiones deben tener identificadores únicos.'
+        );
+      }
+
+      if (
+        typeof edge.from !== 'string' ||
+        typeof edge.to !== 'string' ||
+        !nodeIds.has(edge.from) ||
+        !nodeIds.has(edge.to)
+      ) {
+        throw new Error(
+          'Una conexión hace referencia a un nodo inexistente.'
+        );
+      }
+
+      if (edge.from === edge.to) {
+        throw new Error(
+          'No se permiten conexiones de un nodo hacia sí mismo.'
+        );
+      }
+
+      if (
+        typeof edge.distance !== 'number' ||
+        !Number.isFinite(edge.distance) ||
+        edge.distance <= 0
+      ) {
+        throw new Error(
+          'Todas las conexiones deben tener una distancia positiva.'
+        );
+      }
+
+      const pair = JSON.stringify(
+        [edge.from, edge.to].sort()
+      );
+
+      if (edgePairs.has(pair)) {
+        throw new Error(
+          'El archivo contiene conexiones duplicadas.'
+        );
+      }
+
+      edgeIds.add(id);
+      edgePairs.add(pair);
+
+      return {
+        id,
+        from: edge.from,
+        to: edge.to,
+        distance: edge.distance,
+      };
+    });
+
+    // Actualizar toda la aplicación
+    const firstDestination = importedNodes.find(
+      (node) => node.id !== 'central'
+    );
+
+    setNodes(importedNodes);
+    setEdges(importedEdges);
+
+    setNodeName('');
+    setNodeKind('building');
+
+    setFrom(importedNodes.length > 0 ? 'central' : '');
+    setTo(firstDestination?.id || '');
+    setDestination(firstDestination?.id || '');
+
+    setDistance('350');
+
+    setResult(null);
+    setShowCity(false);
+    setEditMode('none');
+
+    setNotice(
+      `Proyecto "${file.name}" cargado correctamente: ${importedNodes.length} nodos y ${importedEdges.length} conexiones.`
+    );
+
+  } catch (error) {
+    setNotice(
+      error instanceof Error
+        ? error.message
+        : 'No se pudo cargar el archivo JSON.'
+    );
+
+  } finally {
+    // Permitir volver a seleccionar el mismo archivo
+    input.value = '';
+  }
+};
 
   const addEdge = (event) => {
     event.preventDefault();
+    if (
+      !nodes.some((node) => node.id === from) ||
+      !nodes.some((node) => node.id === to)
+    ) {
+      return setNotice('Primero debes tener dos nodos disponibles.');
+    }
     const meters = Number(distance);
     if (from === to) return setNotice('Selecciona dos nodos diferentes.');
     if (!Number.isFinite(meters) || meters <= 0) return setNotice('La distancia debe ser un número mayor que cero.');
@@ -518,15 +1223,7 @@ function SimulatorScreen({ onHome }) {
     }
   };
 
-  const resetExample = () => {
-    setNodes(START_NODES); setEdges(START_EDGES); setResult(null); setDestination('universidad'); setShowCity(false); setNotice('Se restauró la red de ejemplo.');
-    setFrom('central'); setTo('norte'); setDistance('350');
-  };
 
-  const removeEdge = (id) => {
-    setEdges((current) => current.filter((edge) => edge.id !== id));
-    setResult(null); setShowCity(false); setNotice('Conexión eliminada. Vuelve a ejecutar Kruskal para actualizar el resultado.');
-  };
 
   return (
     <main className="app-screen">
@@ -566,27 +1263,266 @@ function SimulatorScreen({ onHome }) {
               <div className="control-title"><span className="control-icon link-icon">⌁</span><div><strong>Agregar conexión</strong><small>Une dos puntos existentes</small></div></div>
               <form onSubmit={addEdge} className="control-form">
                 <label htmlFor="from-node">Origen</label>
-                <select id="from-node" value={from} onChange={(event) => setFrom(event.target.value)}>{nodes.map((node) => <option key={node.id} value={node.id}>{node.name}</option>)}</select>
+                <select
+                  id="from-node"
+                  value={from}
+                  onChange={(event) => setFrom(event.target.value)}
+                  disabled={nodes.length < 2}
+                >
+                  {nodes.length === 0 && (
+                    <option value="">Sin nodos disponibles</option>
+                  )}
+
+                  {nodes.map((node) => (
+                    <option key={node.id} value={node.id}>
+                      {node.name}
+                    </option>
+                  ))}
+                </select>
                 <label htmlFor="to-node">Destino</label>
-                <select id="to-node" value={to} onChange={(event) => setTo(event.target.value)}>{nodes.map((node) => <option key={node.id} value={node.id}>{node.name}</option>)}</select>
+                <select
+                  id="to-node"
+                  value={to}
+                  onChange={(event) => setTo(event.target.value)}
+                  disabled={nodes.length < 2}
+                >
+                  {nodes.length === 0 && (
+                    <option value="">Sin nodos disponibles</option>
+                  )}
+
+                  {nodes.map((node) => (
+                    <option key={node.id} value={node.id}>
+                      {node.name}
+                    </option>
+                  ))}
+                </select>
                 <label htmlFor="distance">Distancia entre puntos (metros)</label>
                 <div className="input-suffix"><input id="distance" type="number" min="1" step="1" value={distance} onChange={(event) => setDistance(event.target.value)} /><span>m</span></div>
-                <button className="small-secondary" type="submit">＋ Crear conexión</button>
+                <button
+                  className="small-secondary"
+                  type="submit"
+                  disabled={nodes.length < 2}
+                >
+                  ＋ Crear conexión
+                </button>
               </form>
             </div>
 
             <div className="panel-divider" />
             <div className="panel-section node-list-section">
               <div className="list-heading"><strong>Nodos actuales</strong><span>{nodes.length}</span></div>
-              <div className="node-list">{nodes.map((node) => <div className="node-list-item" key={node.id}><span className={`node-color ${node.kind}`} /> <span>{node.name}</span>{node.id === 'central' && <em>ORIGEN</em>}</div>)}</div>
+              <div className="node-list">
+                {nodes.length === 0 ? (
+                  <span className="empty-graph-list">
+                    No hay nodos registrados.
+                  </span>
+                ) : (
+                  nodes.map((node) => (
+                    <div className="node-list-item" key={node.id}>
+                      <span className={`node-color ${node.kind}`} />
+
+                      <span>{node.name}</span>
+
+                      {node.id === 'central' && (
+                        <em>ORIGEN</em>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
           </aside>
 
           <section className="graph-panel">
-            <div className="graph-toolbar"><div><strong>Grafo de conexiones</strong><span>Visualización de nodos y distancias</span></div><div className="graph-legend"><span><i className="legend-line normal" /> Disponible</span><span><i className="legend-line selected" /> Seleccionada por Kruskal</span></div></div>
-            <div className="graph-canvas"><GraphSvg nodes={nodes} edges={edges} selectedIds={selectedIds} result={result} /></div>
-            <div className="graph-actions"><button className="run-button" onClick={runKruskal}><span>✳</span> Ejecutar algoritmo de Kruskal</button><button className="reset-button" onClick={resetExample}>Restaurar ejemplo</button></div>
-            <div className="edge-list-area"><div className="edge-list-heading"><strong>Conexiones registradas</strong><span>{edges.length} conexiones</span></div><div className="edge-chips">{edges.map((edge) => <div className="edge-chip" key={edge.id}><span>{nodes.find((node) => node.id === edge.from)?.name}</span><b>↔</b><span>{nodes.find((node) => node.id === edge.to)?.name}</span><strong>{edge.distance} m</strong><button onClick={() => removeEdge(edge.id)} aria-label="Eliminar conexión" title="Eliminar conexión">×</button></div>)}</div></div>
+            <div className="graph-toolbar">
+              <div>
+                <strong>Grafo de conexiones</strong>
+                <span>Visualización de nodos y distancias</span>
+              </div>
+
+              <div className="graph-legend">
+                <span>
+                  <i className="legend-line normal" />
+                  Disponible
+                </span>
+
+                <span>
+                  <i className="legend-line selected" />
+                  Seleccionada por Kruskal
+                </span>
+              </div>
+            </div>
+
+            {/* Herramientas de edición */}
+            <div className="graph-edit-toolbar">
+              <div className="graph-edit-heading">
+                <strong>Herramientas del grafo</strong>
+                <span>Administra y guarda tu red</span>
+              </div>
+
+              <div className="graph-tool-buttons">
+
+                <button
+                  type="button"
+                  className={`graph-tool-button ${editMode === 'move' ? 'active' : ''}`}
+                  onClick={() => {
+                    setEditMode((current) =>
+                      current === 'move' ? 'none' : 'move'
+                    );
+                  }}
+                  aria-pressed={editMode === 'move'}
+                >
+                  <span>↕</span>
+                  Mover nodos
+                </button>
+
+                <button
+                  type="button"
+                  className={`graph-tool-button ${editMode === 'delete' ? 'active delete-active' : ''}`}
+                  onClick={() => {
+                    setEditMode((current) =>
+                      current === 'delete' ? 'none' : 'delete'
+                    );
+                  }}
+                  aria-pressed={editMode === 'delete'}
+                >
+                  <span>⌫</span>
+                  Eliminar elemento
+                </button>
+
+                <button
+                  type="button"
+                  className="graph-tool-button clear-tool"
+                  onClick={clearGraph}
+                >
+                  <span>▤</span>
+                  Limpiar grafo
+                </button>
+
+                <button
+                  type="button"
+                  className="graph-tool-button save-tool"
+                  onClick={saveAsJSON}
+                >
+                  <span>↓</span>
+                  Guardar JSON
+                </button>
+
+                <button
+                  type="button"
+                  className="graph-tool-button load-tool"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <span>↑</span>
+                  Cargar JSON
+                </button>
+
+              </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,application/json"
+                onChange={loadJSON}
+                style={{ display: 'none' }}
+              />
+            </div>
+
+            {/* Instrucciones del modo seleccionado */}
+            {editMode !== 'none' && (
+              <div className={`graph-mode-hint ${editMode}`}>
+                {editMode === 'move' ? (
+                  <>
+                    <strong>Modo mover:</strong> mantén presionado un nodo
+                    y arrástralo hasta la posición deseada.
+                    Presiona nuevamente el botón para salir.
+                  </>
+                ) : (
+                  <>
+                    <strong>Modo eliminar:</strong> haz clic en un nodo
+                    o en una conexión para eliminarlo.
+                    Central está protegido porque es el origen de la red.
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* Graficadora */}
+            <div className="graph-canvas">
+              <GraphSvg
+                nodes={nodes}
+                edges={edges}
+                selectedIds={selectedIds}
+                result={result}
+                editMode={editMode}
+                onMoveNode={moveNode}
+                onDeleteNode={removeNode}
+                onDeleteEdge={removeEdge}
+                onMoveEnd={finishMovingNode}
+              />
+            </div>
+
+            {/* Acciones de Kruskal */}
+            <div className="graph-actions">
+              <button
+                className="run-button"
+                onClick={runKruskal}
+                disabled={nodes.length < 2}
+              >
+                <span>✳</span>
+                Ejecutar algoritmo de Kruskal
+              </button>
+
+              <button
+                className="reset-button"
+                onClick={resetExample}
+              >
+                Restaurar ejemplo
+              </button>
+            </div>
+
+            {/* Lista de conexiones */}
+            <div className="edge-list-area">
+              <div className="edge-list-heading">
+                <strong>Conexiones registradas</strong>
+                <span>{edges.length} conexiones</span>
+              </div>
+
+              <div className="edge-chips">
+
+                {edges.length === 0 ? (
+                  <p className="empty-graph-list">
+                    No hay conexiones registradas.
+                  </p>
+                ) : (
+                  edges.map((edge) => (
+                    <div className="edge-chip" key={edge.id}>
+
+                      <span>
+                        {nodes.find((node) => node.id === edge.from)?.name}
+                      </span>
+
+                      <b>↔</b>
+
+                      <span>
+                        {nodes.find((node) => node.id === edge.to)?.name}
+                      </span>
+
+                      <strong>{edge.distance} m</strong>
+
+                      <button
+                        onClick={() => removeEdge(edge.id)}
+                        aria-label="Eliminar conexión"
+                        title="Eliminar conexión"
+                      >
+                        ×
+                      </button>
+
+                    </div>
+                  ))
+                )}
+
+              </div>
+            </div>
           </section>
         </section>
 
