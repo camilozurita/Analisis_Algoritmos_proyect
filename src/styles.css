@@ -26,3 +26,337 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media(max-width:1050px){.hero-grid{gap:22px}.hero-visual{height:360px}.workspace{grid-template-columns:235px minmax(0,1fr)}.graph-canvas{height:370px}.graph-legend{display:grid;gap:5px}.result-bottom{grid-template-columns:1fr 220px}}
 @media(max-width:760px){.intro-screen{padding:20px 18px}.intro-topbar{padding-bottom:15px}.topbar-tag{font-size:8px;letter-spacing:1px}.brand{font-size:23px}.hero-grid{grid-template-columns:1fr;padding:43px 0 28px;gap:25px}.hero-copy h1{font-size:47px;letter-spacing:-2px}.hero-visual{height:310px}.intro-info-grid{grid-template-columns:1fr}.info-panel{min-height:140px}.intro-footer{font-size:9px}.app-header{height:62px;padding:0 15px}.brand-compact{font-size:20px}.header-center{display:none}.simulator-content{padding:22px 13px}.page-heading{align-items:flex-start}.page-heading h1{font-size:22px}.page-heading p{max-width:410px;line-height:1.5}.cost-card{min-width:0;padding:9px 10px;gap:8px}.cost-icon{width:29px;height:29px}.cost-card strong{font-size:16px}.cost-card small{font-size:7px}.cost-card div>span{font-size:8px}.workspace{grid-template-columns:1fr}.control-panel{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}.control-panel .panel-divider{display:none}.control-panel .panel-section:nth-of-type(2){border-left:1px solid #edf0f5;padding-left:16px}.node-list-section{grid-column:1/-1;border-top:1px solid #edf0f5;padding-top:12px;margin-top:4px}.node-list{grid-template-columns:repeat(2,minmax(0,1fr))}.graph-canvas{height:350px;min-height:280px}.graph-toolbar{align-items:flex-start}.graph-legend{font-size:8px}.result-bottom{grid-template-columns:1fr}.destination-action{max-width:320px}.metrics-grid{gap:6px}.metric-card{padding:10px}.metric-card strong{font-size:17px}.metric-card small{font-size:7px}.city-panel-heading{align-items:flex-start}.city-map-svg{min-height:280px;object-fit:cover}.map-legend{left:7px;bottom:7px;font-size:8px;gap:7px;padding:6px}.map-distance-pill{right:7px;bottom:7px;padding:6px}.simulator-footer{font-size:8px}}
 @media(max-width:480px){.topbar-tag{display:none}.hero-copy h1{font-size:40px}.hero-lead{font-size:14px}.hero-visual{height:260px}.info-panel{padding:20px 16px}.algorithm-panel{padding-right:80px}.mini-graph{width:82px;height:70px;right:5px}.intro-footer{flex-direction:column;gap:5px}.page-heading{display:grid}.cost-card{width:max-content}.control-panel{grid-template-columns:1fr}.control-panel .panel-section:nth-of-type(2){border-left:0;padding-left:0;border-top:1px solid #edf0f5;padding-top:14px;margin-top:13px}.node-list-section{grid-column:auto}.graph-toolbar{display:grid}.graph-legend{display:flex;justify-content:flex-start}.graph-canvas{height:280px}.graph-actions{flex-direction:column}.reset-button{height:34px}.metrics-grid{grid-template-columns:1fr}.metric-card{display:flex;justify-content:space-between;align-items:center}.result-heading{align-items:flex-start}.result-heading h2,.city-panel-heading h2{font-size:16px}.result-status{font-size:8px;padding:6px 8px}.city-panel{padding:13px}.city-panel-heading{display:grid}.route-summary{text-align:left}.map-distance-pill{position:static;border-radius:0;border:0;border-top:1px solid #dce5dc}.map-legend{position:static;border-radius:0;border:0;border-top:1px solid #dce5dc;justify-content:flex-start}.city-map-svg{min-height:220px}.path-step-list{gap:5px}.path-segment{gap:4px}.path-segment i{width:7px}.simulator-footer{flex-direction:column}}
+/* Recursos educativos */
+
+.intro-learning-section,
+.intro-guide-section {
+  position: relative;
+  z-index: 1;
+  max-width: 1440px;
+  margin: 0 auto 30px;
+}
+
+.intro-section-heading {
+  margin-bottom: 17px;
+}
+
+.intro-section-heading .panel-kicker {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.intro-section-heading h2 {
+  font-family: Manrope, sans-serif;
+  color: #f4f8ff;
+  font-size: 25px;
+  letter-spacing: -0.7px;
+  margin: 0 0 9px;
+}
+
+.intro-section-heading p {
+  color: #a9bed7;
+  font-size: 12px;
+  line-height: 1.7;
+  max-width: 760px;
+  margin: 0;
+}
+
+/* Tarjetas de videos */
+
+.learning-video-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.learning-video-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 17px;
+  padding: 22px;
+  min-height: 160px;
+  border: 1px solid rgba(105, 170, 229, 0.22);
+  border-radius: 14px;
+  background: linear-gradient(
+    130deg,
+    rgba(27, 64, 108, 0.65),
+    rgba(10, 29, 54, 0.85)
+  );
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.2s, border-color 0.2s,
+    background 0.2s;
+}
+
+.learning-video-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(68, 174, 255, 0.65);
+  background: linear-gradient(
+    130deg,
+    rgba(32, 78, 128, 0.75),
+    rgba(12, 38, 69, 0.95)
+  );
+}
+
+.learning-video-icon {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(38, 132, 223, 0.2);
+  border: 1px solid rgba(82, 177, 255, 0.3);
+  color: #55bafa;
+  font-size: 17px;
+}
+
+.learning-video-icon span {
+  margin-left: 3px;
+}
+
+.learning-video-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.learning-video-label {
+  color: #55bafa;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.learning-video-copy h3 {
+  color: #f4f8ff;
+  font-family: Manrope, sans-serif;
+  font-size: 16px;
+  margin: 0;
+}
+
+.learning-video-copy p {
+  color: #a9bed7;
+  font-size: 11px;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.learning-video-link {
+  color: #55bafa;
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 3px;
+}
+
+/* Guía y propósito */
+
+.intro-guide-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.intro-guide-card {
+  padding: 25px;
+  border: 1px solid rgba(130, 176, 223, 0.19);
+  border-radius: 15px;
+  background: linear-gradient(
+    130deg,
+    rgba(30, 65, 106, 0.54),
+    rgba(10, 29, 54, 0.78)
+  );
+  position: relative;
+}
+
+.intro-guide-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(40, 144, 229, 0.14);
+  color: #55b9ff;
+  font-size: 25px;
+  margin-bottom: 15px;
+}
+
+.intro-guide-card .panel-kicker {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.intro-guide-card h3 {
+  color: #f4f8ff;
+  font-family: Manrope, sans-serif;
+  font-size: 18px;
+  margin: 0 0 13px;
+}
+
+.intro-guide-card > p {
+  color: #adbed2;
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 0 0 12px;
+}
+
+.intro-guide-card h4 {
+  color: #e1edfb;
+  font-size: 12px;
+  margin: 18px 0 12px;
+}
+
+.intro-purpose-list {
+  display: grid;
+  gap: 11px;
+  padding-left: 18px;
+  margin: 0;
+}
+
+.intro-purpose-list li {
+  color: #a9bed7;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.intro-purpose-list li::marker {
+  color: #55bafa;
+}
+
+.intro-purpose-list strong {
+  color: #e5f2ff;
+}
+
+.intro-purpose-note {
+  background: rgba(36, 137, 217, 0.12);
+  border-left: 3px solid #38a8f5;
+  border-radius: 4px 8px 8px 4px;
+  padding: 12px 14px;
+  color: #b8d5f1;
+  font-size: 11px;
+  line-height: 1.7;
+  margin-top: 20px;
+}
+
+.intro-purpose-note strong {
+  color: #59bdff;
+}
+
+/* Pasos para utilizar la aplicación */
+
+.intro-guide-steps {
+  display: grid;
+  gap: 17px;
+  margin-top: 20px;
+}
+
+.intro-guide-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.intro-step-number {
+  flex: 0 0 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(40, 144, 229, 0.15);
+  border: 1px solid rgba(82, 177, 255, 0.2);
+  color: #59bdff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.intro-guide-step strong {
+  display: block;
+  color: #edf6ff;
+  font-size: 12px;
+  margin: 1px 0 5px;
+}
+
+.intro-guide-step p {
+  color: #a9bed7;
+  font-size: 11px;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.intro-guide-button {
+  width: 100%;
+  margin-top: 22px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.intro-guide-button span {
+  font-size: 19px;
+}
+
+/* Aclaración del proyecto */
+
+.intro-disclaimer {
+  border: 1px solid rgba(130, 176, 223, 0.16);
+  background: rgba(12, 31, 57, 0.7);
+  border-radius: 10px;
+  padding: 14px 17px;
+  color: #91a9c5;
+  font-size: 10px;
+  line-height: 1.7;
+  margin-top: 17px;
+}
+
+.intro-disclaimer strong {
+  color: #55bafa;
+}
+
+/* Adaptación para dispositivos móviles */
+
+@media (max-width: 760px) {
+  .learning-video-grid,
+  .intro-guide-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .intro-learning-section,
+  .intro-guide-section {
+    margin-bottom: 24px;
+  }
+
+  .intro-section-heading h2 {
+    font-size: 22px;
+  }
+
+  .learning-video-card {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .learning-video-card {
+    padding: 17px;
+    gap: 12px;
+  }
+
+  .learning-video-icon {
+    flex-basis: 39px;
+    width: 39px;
+    height: 39px;
+  }
+
+  .learning-video-copy h3 {
+    font-size: 14px;
+  }
+
+  .intro-guide-card {
+    padding: 20px 17px;
+  }
+
+  .intro-guide-card h3 {
+    font-size: 16px;
+  }
+}

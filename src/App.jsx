@@ -138,6 +138,233 @@ function IntroScreen({ onStart }) {
           <div className="mini-graph" aria-hidden="true"><svg viewBox="0 0 140 100"><path d="M18 50 L65 15 L116 42 L94 85 L38 83 Z M18 50 L94 85 M65 15 L94 85"/><circle cx="18" cy="50" r="6"/><circle cx="65" cy="15" r="6"/><circle cx="116" cy="42" r="6"/><circle cx="94" cy="85" r="6"/><circle cx="38" cy="83" r="6"/></svg></div>
         </article>
       </section>
+            <section className="intro-learning-section">
+        <div className="intro-section-heading">
+          <span className="panel-kicker">RECURSOS DE APRENDIZAJE</span>
+          <h2>Aprende más sobre el algoritmo de Kruskal</h2>
+          <p>
+            Antes de utilizar el simulador, puedes revisar estos recursos
+            para comprender cómo funciona el algoritmo y cómo encuentra
+            un árbol de expansión mínima.
+          </p>
+        </div>
+
+        <div className="learning-video-grid">
+          <a
+            className="learning-video-card"
+            href="https://www.youtube.com/watch?v=7fLZxshhUEQ"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div className="learning-video-icon">
+              <span>▶</span>
+            </div>
+
+            <div className="learning-video-copy">
+              <span className="learning-video-label">
+                EXPLICACIÓN DEL ALGORITMO
+              </span>
+
+              <h3>Algoritmo de Kruskal</h3>
+
+              <p>
+                Facultad de Informática - Universidad Complutense de Madrid.
+                Introducción al funcionamiento del algoritmo y al árbol
+                de expansión mínima.
+              </p>
+
+              <span className="learning-video-link">
+                Ver video en YouTube ↗
+              </span>
+            </div>
+          </a>
+
+          <a
+            className="learning-video-card"
+            href="https://www.youtube.com/watch?v=A_XPyyHr51k"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div className="learning-video-icon">
+              <span>▶</span>
+            </div>
+
+            <div className="learning-video-copy">
+              <span className="learning-video-label">
+                EJERCICIO PRÁCTICO
+              </span>
+
+              <h3>Kruskal: ejercicio resuelto paso a paso</h3>
+
+              <p>
+                Divulgación Matemática. Un ejercicio práctico para observar
+                cómo se seleccionan las conexiones de menor peso y se evitan
+                los ciclos.
+              </p>
+
+              <span className="learning-video-link">
+                Ver video en YouTube ↗
+              </span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <section className="intro-guide-section">
+        <div className="intro-section-heading">
+          <span className="panel-kicker">CONOCE FIBRAPLAN</span>
+          <h2>¿Para qué sirve esta aplicación?</h2>
+          <p>
+            Una herramienta educativa que conecta la teoría de grafos
+            con un problema que podemos encontrar en el mundo real.
+          </p>
+        </div>
+
+        <div className="intro-guide-grid">
+
+          <article className="intro-guide-card intro-guide-purpose">
+            <div className="intro-guide-icon">◎</div>
+
+            <span className="panel-kicker">
+              PROPÓSITO DEL PROYECTO
+            </span>
+
+            <h3>¿Por qué fue creada FibraPlan?</h3>
+
+            <p>
+              FibraPlan fue creada como un proyecto académico de la materia
+              Análisis de Algoritmos. Su finalidad es demostrar cómo un
+              algoritmo estudiado en clase puede utilizarse para resolver
+              un problema relacionado con la instalación de redes de fibra
+              óptica.
+            </p>
+
+            <p>
+              Imagina que una empresa de telecomunicaciones necesita conectar
+              diferentes barrios, edificios y establecimientos a una central
+              de distribución. Para realizarlo debe instalar cables entre
+              distintos puntos, procurando utilizar la menor distancia
+              posible y reducir los costos.
+            </p>
+
+            <h4>¿Cómo representa este problema la aplicación?</h4>
+
+            <ul className="intro-purpose-list">
+              <li>
+                <strong>Nodos:</strong> representan la central, barrios,
+                edificios y otros puntos que necesitan conexión.
+              </li>
+
+              <li>
+                <strong>Conexiones:</strong> representan los posibles
+                recorridos del cable de fibra óptica.
+              </li>
+
+              <li>
+                <strong>Pesos:</strong> representan la distancia en metros
+                entre dos puntos.
+              </li>
+
+              <li>
+                <strong>Algoritmo de Kruskal:</strong> selecciona las
+                conexiones necesarias para unir todos los puntos con la
+                menor distancia total posible, sin formar ciclos.
+              </li>
+            </ul>
+
+            <div className="intro-purpose-note">
+              <strong>Objetivo:</strong> obtener una propuesta de red que
+              permita conectar todos los puntos utilizando la menor
+              cantidad total de cable posible.
+            </div>
+          </article>
+
+          <article className="intro-guide-card intro-guide-how">
+            <div className="intro-guide-icon">⌘</div>
+
+            <span className="panel-kicker">
+              GUÍA DE UTILIZACIÓN
+            </span>
+
+            <h3>¿Cómo utilizar FibraPlan?</h3>
+
+            <p>
+              La aplicación está dividida en una introducción y un simulador.
+              Sigue estos pasos para realizar tu primera simulación.
+            </p>
+
+            <div className="intro-guide-steps">
+
+              <div className="intro-guide-step">
+                <span className="intro-step-number">01</span>
+
+                <div>
+                  <strong>Ingresa al simulador</strong>
+                  <p>
+                    Presiona el botón «Explorar el simulador» para acceder
+                    al área de trabajo.
+                  </p>
+                </div>
+              </div>
+
+              <div className="intro-guide-step">
+                <span className="intro-step-number">02</span>
+
+                <div>
+                  <strong>Agrega los nodos</strong>
+                  <p>
+                    Registra los diferentes lugares que necesitas conectar.
+                    La Central ya está creada y será siempre el punto
+                    de origen.
+                  </p>
+                </div>
+              </div>
+
+              <div className="intro-guide-step">
+                <span className="intro-step-number">03</span>
+
+                <div>
+                  <strong>Establece las conexiones</strong>
+                  <p>
+                    Selecciona dos nodos y registra la distancia en metros
+                    que tendría el cable entre ellos.
+                  </p>
+                </div>
+              </div>
+
+              <div className="intro-guide-step">
+                <span className="intro-step-number">04</span>
+
+                <div>
+                  <strong>Ejecuta Kruskal y revisa los resultados</strong>
+                  <p>
+                    La aplicación seleccionará las conexiones de menor
+                    distancia y calculará el costo estimado de la red.
+                    También podrás consultar el recorrido desde Central
+                    hasta el destino elegido.
+                  </p>
+                </div>
+              </div>
+
+            </div>
+
+            <button
+              className="primary-button intro-guide-button"
+              onClick={onStart}
+            >
+              Comenzar a utilizar FibraPlan <span>→</span>
+            </button>
+          </article>
+
+        </div>
+
+        <div className="intro-disclaimer">
+          <strong>Importante:</strong> FibraPlan es una simulación académica.
+          El costo de 100 Bs por metro es un valor de ejemplo y el mapa urbano
+          es esquemático. Los resultados no representan un presupuesto ni
+          un diseño técnico definitivo de instalación.
+        </div>
+      </section>
       <footer className="intro-footer"><span>FibraPlan</span><span>Proyecto académico · Análisis de Algoritmos</span></footer>
     </main>
   );
